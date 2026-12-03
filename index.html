@@ -3,11 +3,80 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Generator SVG</title>
-  <link rel="canonical" href="https://pedrocatapano.github.io/Generator-SGV/GeradorSVG_Imagem.html">
-  <meta http-equiv="refresh" content="0; url=./GeradorSVG_Imagem.html">
+  <meta name="description" content="Converta SVG, PNG, JPEG e WebP no próprio navegador.">
+  <title>PixelVetor | Conversor de imagens</title>
+  <link rel="stylesheet" href="./pixelvetor.css">
+  <script src="./pixelvetor.js" defer></script>
 </head>
 <body>
-  <main><a href="./GeradorSVG_Imagem.html">Abrir o Generator SVG</a></main>
+  <header class="top"><div class="shell top-inner">
+    <p class="brand"><span aria-hidden="true">◈</span> PixelVetor</p>
+    <span class="local">Sem enviar seus arquivos</span>
+  </div></header>
+  <main class="shell">
+    <div class="intro">
+      <p class="eyebrow">SVG · PNG · JPEG · WebP</p>
+      <h1>Conversor de imagens</h1>
+      <p>Escolha um arquivo, selecione o formato de saída e baixe o resultado.</p>
+    </div>
+    <div class="grid">
+      <section class="card" aria-labelledby="source-title">
+        <h2 id="source-title"><span>01</span> Arquivo de origem</h2>
+        <label id="drop-area" class="drop" for="input-file">
+          <span class="upload-mark" aria-hidden="true">↑</span>
+          <strong>Escolher imagem</strong>
+          <span>ou solte um arquivo aqui</span>
+          <small>SVG, PNG, JPG ou WebP · até 20 MB</small>
+          <input id="input-file" type="file" accept=".svg,.png,.jpg,.jpeg,.webp,image/svg+xml,image/png,image/jpeg,image/webp">
+        </label>
+        <button class="sample" id="sample" type="button">Usar SVG de exemplo</button>
+        <figure id="source-figure" hidden>
+          <div class="stage compact"><img id="source-preview" alt="Prévia do arquivo de origem"></div>
+          <figcaption id="source-meta"></figcaption>
+        </figure>
+      </section>
+      <section class="card" aria-labelledby="target-title">
+        <h2 id="target-title"><span>02</span> Formato de saída</h2>
+        <form id="converter">
+          <label for="target">Converter para</label>
+          <select id="target" disabled>
+            <option value="png">PNG</option>
+            <option value="jpg">JPEG (.jpg)</option>
+            <option value="webp">WebP</option>
+            <option value="svg">SVG</option>
+          </select>
+          <div id="quality-row" hidden>
+            <label for="quality">Qualidade: <output id="quality-value" for="quality">90%</output></label>
+            <input id="quality" type="range" min="10" max="100" value="90">
+          </div>
+          <div id="svg-row" hidden>
+            <label for="svg-mode">Modo SVG</label>
+            <select id="svg-mode">
+              <option value="vector">Vetorizar imagem</option>
+              <option value="embed">Incorporar imagem original</option>
+            </select>
+          </div>
+          <p id="format-note" class="note">Escolha um arquivo para ver os formatos disponíveis.</p>
+          <button class="primary" id="convert" type="submit" disabled>Converter</button>
+        </form>
+      </section>
+      <section class="card result" aria-labelledby="result-title">
+        <div class="result-head">
+          <h2 id="result-title"><span>03</span> Resultado</h2>
+          <a class="primary" id="download" hidden download>Baixar arquivo</a>
+        </div>
+        <div class="stage">
+          <p id="empty">A prévia do arquivo convertido aparece aqui.</p>
+          <img id="result-preview" alt="Prévia do arquivo convertido" hidden>
+        </div>
+        <p class="note" id="result-meta" hidden></p>
+      </section>
+    </div>
+    <div class="messages">
+      <p id="status" role="status"></p>
+      <p id="error" role="alert" hidden></p>
+    </div>
+    <noscript>Ative o JavaScript para usar o conversor.</noscript>
+  </main>
 </body>
 </html>
