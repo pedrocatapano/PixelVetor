@@ -3,80 +3,117 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Converta SVG, PNG, JPEG e WebP no próprio navegador.">
+  <meta name="description" content="Converta SVG, PNG, JPEG e WebP no navegador. Cole, visualize e copie código SVG.">
+  <meta name="theme-color" content="#101017">
   <title>PixelVetor | Conversor de imagens</title>
-  <link rel="stylesheet" href="./pixelvetor.css">
-  <script src="./pixelvetor.js" defer></script>
+  <link rel="stylesheet" href="./pixelvetor.css?v=2">
+  <script src="./pixelvetor.js?v=2" defer></script>
 </head>
 <body>
   <header class="top"><div class="shell top-inner">
-    <p class="brand"><span aria-hidden="true">◈</span> PixelVetor</p>
-    <span class="local">Sem enviar seus arquivos</span>
+    <a class="brand" href="./" aria-label="PixelVetor, início"><span aria-hidden="true">◇</span>PixelVetor</a>
+    <span class="local">Processamento local</span>
   </div></header>
   <main class="shell">
     <div class="intro">
-      <p class="eyebrow">SVG · PNG · JPEG · WebP</p>
-      <h1>Conversor de imagens</h1>
-      <p>Escolha um arquivo, selecione o formato de saída e baixe o resultado.</p>
+      <div>
+        <p class="eyebrow">Estúdio de imagens</p>
+        <h1>Conversor de imagens<span>.</span></h1>
+        <p>Converta arquivos ou cole código SVG. Compare as prévias e baixe ou copie o resultado.</p>
+      </div>
+      <ul class="formats" aria-label="Formatos aceitos"><li>SVG</li><li>PNG</li><li>JPEG</li><li>WEBP</li></ul>
     </div>
-    <div class="grid">
-      <section class="card" aria-labelledby="source-title">
-        <h2 id="source-title"><span>01</span> Arquivo de origem</h2>
-        <label id="drop-area" class="drop" for="input-file">
-          <span class="upload-mark" aria-hidden="true">↑</span>
-          <strong>Escolher imagem</strong>
-          <span>ou solte um arquivo aqui</span>
-          <small>SVG, PNG, JPG ou WebP · até 20 MB</small>
-          <input id="input-file" type="file" accept=".svg,.png,.jpg,.jpeg,.webp,image/svg+xml,image/png,image/jpeg,image/webp">
-        </label>
-        <button class="sample" id="sample" type="button">Usar SVG de exemplo</button>
-        <figure id="source-figure" hidden>
-          <div class="stage compact"><img id="source-preview" alt="Prévia do arquivo de origem"></div>
-          <figcaption id="source-meta"></figcaption>
-        </figure>
-      </section>
-      <section class="card" aria-labelledby="target-title">
-        <h2 id="target-title"><span>02</span> Formato de saída</h2>
-        <form id="converter">
-          <label for="target">Converter para</label>
-          <select id="target" disabled>
-            <option value="png">PNG</option>
-            <option value="jpg">JPEG (.jpg)</option>
-            <option value="webp">WebP</option>
-            <option value="svg">SVG</option>
-          </select>
-          <div id="quality-row" hidden>
-            <label for="quality">Qualidade: <output id="quality-value" for="quality">90%</output></label>
-            <input id="quality" type="range" min="10" max="100" value="90">
+    <div class="workspace">
+      <section class="card source" aria-labelledby="source-title">
+        <div class="card-head">
+          <h2 id="source-title"><span>01</span> Entrada</h2>
+          <div class="toggle" role="group" aria-label="Tipo de entrada">
+            <button id="input-mode-file" type="button" aria-pressed="true" aria-controls="file-panel">Arquivo</button>
+            <button id="input-mode-code" type="button" aria-pressed="false" aria-controls="code-panel">Código SVG</button>
           </div>
-          <div id="svg-row" hidden>
-            <label for="svg-mode">Modo SVG</label>
-            <select id="svg-mode">
-              <option value="vector">Vetorizar imagem</option>
-              <option value="embed">Incorporar imagem original</option>
-            </select>
+        </div>
+        <div class="card-body">
+          <div id="file-panel">
+            <label id="drop-area" class="drop" for="input-file">
+              <span class="upload-mark" aria-hidden="true">↑</span>
+              <strong>Escolher imagem</strong>
+              <span>ou solte um arquivo aqui</span>
+              <small>SVG, PNG, JPG ou WebP · até 20 MB</small>
+              <input id="input-file" type="file" accept=".svg,.png,.jpg,.jpeg,.webp,image/svg+xml,image/png,image/jpeg,image/webp">
+            </label>
           </div>
-          <p id="format-note" class="note">Escolha um arquivo para ver os formatos disponíveis.</p>
-          <button class="primary" id="convert" type="submit" disabled>Converter</button>
-        </form>
-      </section>
-      <section class="card result" aria-labelledby="result-title">
-        <div class="result-head">
-          <h2 id="result-title"><span>03</span> Resultado</h2>
-          <a class="primary" id="download" hidden download>Baixar arquivo</a>
+          <div id="code-panel" hidden>
+            <label class="field-label" for="source-code">Cole o código SVG completo</label>
+            <textarea id="source-code" rows="8" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; …&gt;…&lt;/svg&gt;"></textarea>
+            <button class="secondary" id="load-code" type="button">Carregar código SVG</button>
+          </div>
+          <button class="text-button" id="sample" type="button">Usar SVG de exemplo</button>
+          <figure id="source-figure" hidden>
+            <div class="stage compact"><img id="source-preview" alt="Prévia da entrada"></div>
+            <figcaption id="source-meta"></figcaption>
+          </figure>
         </div>
-        <div class="stage">
-          <p id="empty">A prévia do arquivo convertido aparece aqui.</p>
-          <img id="result-preview" alt="Prévia do arquivo convertido" hidden>
-        </div>
-        <p class="note" id="result-meta" hidden></p>
       </section>
-    </div>
-    <div class="messages">
-      <p id="status" role="status"></p>
-      <p id="error" role="alert" hidden></p>
+      <section class="card settings" aria-labelledby="target-title">
+        <div class="card-head"><h2 id="target-title"><span>02</span> Conversão</h2></div>
+        <div class="card-body">
+          <form id="converter">
+            <div>
+              <label class="field-label" for="target">Formato de saída</label>
+              <select id="target" aria-describedby="format-note" disabled>
+                <option value="png">PNG</option><option value="jpg">JPEG (.jpg)</option><option value="webp">WebP</option><option value="svg">SVG</option>
+              </select>
+            </div>
+            <div id="quality-row" hidden>
+              <label class="field-label" for="quality">Qualidade <output id="quality-value" for="quality">90%</output></label>
+              <input id="quality" type="range" min="10" max="100" value="90">
+            </div>
+            <div id="svg-row" hidden>
+              <label class="field-label" for="svg-mode">Modo SVG</label>
+              <select id="svg-mode"><option value="vector">Vetorizar imagem</option><option value="embed">Incorporar imagem original</option></select>
+            </div>
+            <p id="format-note" class="note">Escolha um arquivo ou carregue código SVG para começar.</p>
+            <button class="primary" id="convert" type="submit" disabled>Converter</button>
+          </form>
+          <div class="messages">
+            <p id="status" role="status"></p>
+            <p id="error" role="alert" hidden></p>
+          </div>
+        </div>
+      </section>
+      <section class="card result" id="result" aria-labelledby="result-title">
+        <div class="card-head">
+          <h2 id="result-title"><span>03</span> Saída</h2>
+          <div class="toggle" role="group" aria-label="Visualização da saída">
+            <button id="view-preview" type="button" aria-pressed="true" aria-controls="result-preview-panel">Prévia</button>
+            <button id="view-code" type="button" aria-pressed="false" aria-controls="result-code-panel">Código SVG</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="stage" id="result-preview-panel">
+            <p id="empty">A prévia da conversão aparece aqui.</p>
+            <img id="result-preview" alt="Prévia da imagem convertida" hidden>
+          </div>
+          <div id="result-code-panel" hidden>
+            <p id="empty-code" class="note">Converta uma imagem para SVG para ver e copiar o código aqui.</p>
+            <div id="result-code-body" hidden>
+              <label class="field-label" for="result-code">Código SVG gerado</label>
+              <textarea id="result-code" rows="10" wrap="off" spellcheck="false" readonly></textarea>
+            </div>
+          </div>
+          <div class="output-footer">
+            <p class="note" id="result-meta" hidden></p>
+            <div class="actions">
+              <button class="secondary" id="copy-code" type="button" hidden>Copiar código SVG</button>
+              <a class="primary" id="download" hidden download>Baixar arquivo</a>
+            </div>
+          </div>
+          <p class="note copy-status" id="copy-status" role="status"></p>
+        </div>
+      </section>
     </div>
     <noscript>Ative o JavaScript para usar o conversor.</noscript>
   </main>
+  <footer class="shell footer">Os arquivos são processados no seu navegador, sem upload para um servidor.</footer>
 </body>
 </html>

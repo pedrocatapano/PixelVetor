@@ -13,9 +13,9 @@
 | JPEG | PNG, WebP, SVG |
 | WebP | PNG, JPEG, SVG |
 
-1. Escolha uma imagem, arraste um arquivo para a página ou teste com o SVG de exemplo.
+1. Em **Entrada**, abra um arquivo ou selecione **Código SVG**, cole o conteúdo e clique em **Carregar código SVG**. Você também pode usar o exemplo ou arrastar um arquivo para a área de seleção.
 2. Selecione o formato de saída. Para JPEG ou WebP, ajuste a qualidade se quiser.
-3. Clique em **Converter** e, depois de conferir a prévia, em **Baixar**.
+3. Clique em **Converter**. Em **Saída**, confira a prévia e baixe o arquivo. Se a saída for SVG, abra **Código SVG** para inspecionar o texto ou clique em **Copiar código SVG**.
 
 ### Dois modos para gerar SVG
 

@@ -22,6 +22,53 @@ let source = null;
 let outputUrl = null;
 let revision = 0;
 let busy = false;
+let inputMode = 'file';
+let outputMode = 'preview';
+let svgText = null;
+const inputEditor = byId('source-code');
+const outputEditor = byId('result-code');
+const copyButton = byId('copy-code');
+const copyStatus = byId('copy-status');
+
+function reflectOutput() {
+  const showCode = outputMode === 'code';
+  byId('view-code').setAttribute('aria-pressed', String(showCode));
+  byId('view-preview').setAttribute('aria-pressed', String(!showCode));
+  byId('result-preview-panel').hidden = showCode;
+  byId('result-code-panel').hidden = !showCode;
+  byId('empty-code').hidden = svgText !== null;
+  byId('result-code-body').hidden = svgText === null;
+  if (showCode && svgText !== null && !outputEditor.value) outputEditor.value = svgText;
+  copyButton.hidden = svgText === null;
+}
+
+function selectOutput(view) {
+  outputMode = view;
+  copyStatus.textContent = '';
+  reflectOutput();
+}
+
+function resetSource() {
+  revision++;
+  busy = false;
+  if (source) URL.revokeObjectURL(source.url);
+  source = null;
+  resetOutput();
+  sourcePreview.removeAttribute('src');
+  byId('source-figure').hidden = true;
+  reflectControls();
+}
+
+function selectInput(view) {
+  if (inputMode === view) return;
+  inputMode = view;
+  byId('input-mode-file').setAttribute('aria-pressed', String(view === 'file'));
+  byId('input-mode-code').setAttribute('aria-pressed', String(view === 'code'));
+  byId('file-panel').hidden = view !== 'file';
+  byId('code-panel').hidden = view !== 'code';
+  resetSource();
+  say();
+}
 
 function say(message = '', isError = false) {
   status.textContent = isError ? '' : message;
@@ -39,7 +86,7 @@ function reflectControls() {
   byId('svg-row').hidden = !source || format !== 'svg';
   mode.disabled = busy;
   quality.disabled = busy;
-  byId('format-note').textContent = !source ? 'Escolha um arquivo para ver os formatos disponíveis.' :
+  byId('format-note').textContent = !source ? (inputMode === 'code' ? 'Carregue o código SVG para escolher um formato de saída.' : 'Escolha um arquivo para ver os formatos disponíveis.') :
     format === 'svg' && mode.value === 'vector' ? 'Gera formas SVG editáveis com cores simplificadas. Funciona melhor com ícones e ilustrações.' :
     format === 'svg' ? 'Mantém a imagem original dentro de um SVG. Os pixels não viram formas editáveis.' :
     format === 'jpg' ? 'JPEG não aceita transparência. As áreas transparentes recebem fundo branco.' :
@@ -56,6 +103,10 @@ function resetOutput() {
   byId('result-meta').hidden = true;
   if (outputUrl) URL.revokeObjectURL(outputUrl);
   outputUrl = null;
+  svgText = null;
+  outputEditor.value = '';
+  copyStatus.textContent = '';
+  reflectOutput();
 }
 
 function fit(width, height, limit) {
@@ -94,7 +145,13 @@ function svgSize(root) {
 async function prepareSvg(file) {
   const text = await file.text();
   if (/<!DOCTYPE|<!ENTITY/i.test(text)) throw new Error('SVG com DTD ou entidades não é aceito.');
-  const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
+  const parser = new DOMParser();
+  let doc = parser.parseFromString(text, 'image/svg+xml');
+  if (doc.documentElement.nodeName === 'svg' && !doc.documentElement.namespaceURI &&
+      !doc.documentElement.hasAttribute('xmlns')) {
+    const xml = new XMLSerializer().serializeToString(doc.documentElement);
+    doc = parser.parseFromString(xml.replace(/^<svg(?=[\s/>])/, '<svg xmlns="http://www.w3.org/2000/svg"'), 'image/svg+xml');
+  }
   const root = doc.documentElement;
   if (root.localName !== 'svg' || root.namespaceURI !== 'http://www.w3.org/2000/svg' || doc.querySelector('parsererror')) {
     throw new Error('O arquivo não contém um SVG válido.');
@@ -121,13 +178,9 @@ async function prepareSvg(file) {
 
 async function setSource(file) {
   if (!file) return;
-  const id = ++revision;
-  if (source) URL.revokeObjectURL(source.url);
-  source = null;
-  resetOutput();
-  sourcePreview.removeAttribute('src');
-  byId('source-figure').hidden = true;
-  say('Abrindo arquivo…');
+  resetSource();
+  const id = revision;
+  say('Preparando a entrada…');
   busy = true;
   reflectControls();
   let url = null;
@@ -148,7 +201,7 @@ async function setSource(file) {
     sourcePreview.src = source.url;
     byId('source-meta').textContent = file.name + ' · ' + labels[format] + ' · ' + source.width + ' × ' + source.height + ' px';
     byId('source-figure').hidden = false;
-    say('Arquivo pronto para converter.');
+    say(inputMode === 'code' ? 'Código SVG carregado. Escolha o formato de saída e converta.' : 'Arquivo pronto para converter.');
   } catch (e) {
     if (id === revision) say(e.message || 'Não foi possível abrir o arquivo.', true);
   } finally {
@@ -268,7 +321,9 @@ form.addEventListener('submit', async event => {
       const { canvas } = surface(current.bitmap, width, height, format === 'jpg');
       blob = await exportCanvas(canvas, format, Number(quality.value) / 100);
     }
+    const generatedSvg = format === 'svg' ? await blob.text() : null;
     if (revision !== id) return;
+    svgText = generatedSvg;
     outputUrl = URL.createObjectURL(blob);
     resultPreview.src = outputUrl;
     resultPreview.hidden = false;
@@ -280,7 +335,9 @@ form.addEventListener('submit', async event => {
     download.hidden = false;
     byId('result-meta').textContent = labels[format] + ' · ' + width + ' × ' + height + ' px · ' + prettySize(blob.size);
     byId('result-meta').hidden = false;
-    say('Conversão concluída. O arquivo está pronto para baixar.');
+    if (format !== 'svg') outputMode = 'preview';
+    reflectOutput();
+    say(format === 'svg' ? 'SVG gerado. Você pode ver, copiar ou baixar o código na saída.' : 'Conversão concluída. O arquivo está pronto para baixar.');
   } catch (e) {
     if (revision === id) say(e.message || 'Não foi possível converter esta imagem.', true);
   } finally {
@@ -293,7 +350,49 @@ fileInput.addEventListener('change', () => {
   fileInput.value = '';
   setSource(file);
 });
-byId('sample').addEventListener('click', () => setSource(new File([sample], 'exemplo.svg', {type:mime.svg})));
+function loadCode() {
+  const text = inputEditor.value.trim();
+  if (!text) {
+    resetSource();
+    say('Cole o código SVG antes de carregar.', true);
+    inputEditor.focus();
+    return;
+  }
+  setSource(new File([text], 'codigo.svg', {type:mime.svg}));
+}
+byId('input-mode-file').addEventListener('click', () => selectInput('file'));
+byId('input-mode-code').addEventListener('click', () => selectInput('code'));
+byId('load-code').addEventListener('click', loadCode);
+inputEditor.addEventListener('input', () => {
+  if (source || busy) resetSource();
+  say();
+});
+inputEditor.addEventListener('keydown', event => {
+  if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+    event.preventDefault();
+    loadCode();
+  }
+});
+byId('sample').addEventListener('click', () => {
+  if (inputMode === 'code') inputEditor.value = sample;
+  setSource(new File([sample], 'exemplo.svg', {type:mime.svg}));
+});
+byId('view-preview').addEventListener('click', () => selectOutput('preview'));
+byId('view-code').addEventListener('click', () => selectOutput('code'));
+copyButton.addEventListener('click', async () => {
+  const text = svgText;
+  if (text === null) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    if (svgText === text) copyStatus.textContent = 'Código SVG copiado.';
+  } catch {
+    if (svgText !== text) return;
+    selectOutput('code');
+    outputEditor.focus();
+    outputEditor.select();
+    copyStatus.textContent = 'Texto selecionado. Use Ctrl+C ou ⌘C para copiar.';
+  }
+});
 for (const control of [target, mode]) control.addEventListener('change', () => { resetOutput(); say(); reflectControls(); });
 quality.addEventListener('input', () => { resetOutput(); say(); reflectControls(); });
 drop.addEventListener('dragover', event => { event.preventDefault(); drop.dataset.over = ''; });
