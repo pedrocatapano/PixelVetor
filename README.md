@@ -1,8 +1,8 @@
 # PixelVetor
 
-**Conversor de imagens e vetorizador no navegador.** O PixelVetor é a evolução do Generator SVG. O nome do repositório e o endereço público foram mantidos para preservar os links existentes.
+**Conversor de imagens e vetorizador no navegador.** O PixelVetor é a evolução do Generator SVG.
 
-**[Abrir a ferramenta](https://pedrocatapano.github.io/Generator-SGV/)** · [Código-fonte](https://github.com/pedrocatapano/Generator-SGV)
+**[Abrir a ferramenta](https://pedrocatapano.github.io/PixelVetor/)** · [Código-fonte](https://github.com/pedrocatapano/PixelVetor)
 
 ## Conversões disponíveis
 
