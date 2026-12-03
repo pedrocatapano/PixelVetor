@@ -1,64 +1,122 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SVG to Image</title>
-    <script src="https://cdn.jsdelivr.net/npm/canvg@1.5.3/dist/browser/canvg.min.js"></script>
-<style>
-    :root { color-scheme: light; font-family: system-ui, sans-serif; }
-    body {
-        min-height: calc(100vh - 16px); margin: 8px;
-        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4rem;
-        background: radial-gradient(ellipse at 50% 30%, #fff8dd, transparent 26rem), #f4f1e8;
-        color: #262415;
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Generator SVG | SVG para PNG</title>
+  <script defer src="https://cdn.jsdelivr.net/npm/canvg@1.5.3/dist/browser/canvg.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #19241f;
+      --subtle: #4c5a54;
+      --line: #dce4dd;
+      --paper: #f3f6f1;
+      --card: #fff;
+      --green: #184d38;
+      --green-light: #e8f3eb;
     }
-    #svg-container { width: calc(100vw - 16px); text-align: center; position: relative; }
-    #svg-container::before {
-        content: ""; position: absolute; z-index: -1; left: 50%; top: 50%;
-        width: 4.35rem; height: 4.35rem; transform: translate(-50%, -50%);
-        border: 1px solid #d5c791; border-radius: 1.2rem; background: #fff;
-        box-shadow: 0 .5rem 1.5rem #3f34111a;
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font: 1rem/1.55 system-ui, sans-serif; }
+    .shell { width: min(100% - 2rem, 65rem); margin-inline: auto; }
+    header { border-bottom: 1px solid var(--line); background: var(--card); }
+    .brand { display: flex; align-items: center; gap: .65rem; min-height: 3.8rem; font-weight: 750; }
+    .brand-mark { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: .5rem; background: var(--green); color: #fff; }
+    main { padding-block: clamp(2.25rem, 8vw, 5.5rem); }
+    .intro { margin-bottom: clamp(1.5rem, 5vw, 2.6rem); }
+    .kicker { margin: 0 0 .7rem; color: var(--green); font-size: .77rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(2.45rem, 9vw, 4.8rem); line-height: 1.02; letter-spacing: -.065em; }
+    .intro > p:last-child { max-width: 42rem; margin: .9rem 0 0; color: var(--subtle); font-size: clamp(1rem, 2.4vw, 1.16rem); }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
+    .panel { min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 1.2rem; overflow: hidden; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: .65rem; padding: .95rem 1.15rem; }
+    h2 { margin: 0; font-size: 1.07rem; letter-spacing: -.025em; }
+    .format { border-radius: 99rem; padding: .18rem .55rem; color: var(--green); background: var(--green-light); font: 700 .74rem/1.5 ui-monospace, monospace; }
+    .stage { position: relative; display: grid; place-items: center; min-height: clamp(10rem, 26vw, 15rem); padding: 1rem; text-align: center; border-block: 1px solid var(--line); background: repeating-conic-gradient(#f0f3ef 0% 25%, #fafcf9 0% 50%) 0 0 / 1.25rem 1.25rem; }
+    #preview-svg, #output-image { display: block; inline-size: clamp(5rem, 23vw, 8rem); block-size: auto; filter: drop-shadow(0 .4rem .7rem #1a2d2024); }
+    [hidden] { display: none !important; }
+    .placeholder { max-width: 20ch; margin: 0; padding: .3rem .55rem; border-radius: .5rem; background: #fafcf9; color: var(--subtle); font-size: .91rem; }
+    .caption { margin: 0; padding: .8rem 1.15rem; color: var(--subtle); font-size: .87rem; }
+    .result-panel { grid-column: 2; grid-row: 1; }
+    .actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1rem; }
+    button { min-height: 2.9rem; padding: .65rem 1.1rem; border: 0; border-radius: .65rem; background: var(--green); color: white; font: 700 .98rem/1.25 system-ui, sans-serif; cursor: pointer; }
+    button:hover { background: #113c2b; }
+    button:focus-visible { outline: 3px solid #2a7456; outline-offset: 4px; }
+    button:disabled { opacity: .65; cursor: wait; }
+    #feedback { margin: 0; color: var(--subtle); font-size: .9rem; }
+    #feedback[data-state="error"] { color: #a02222; }
+    @media (max-width: 39rem) {
+      .workspace { grid-template-columns: minmax(0, 1fr); }
+      .result-panel { grid-column: auto; grid-row: auto; }
+      button { width: 100%; }
     }
-    #svg-container { isolation: isolate; margin-block: 1.1rem; }
-    #svg-container svg:first-child { transform: scale(1.3); }
-    #svg-container svg + svg { visibility: hidden; position: absolute; }
-    #convert-btn {
-        border: 1px solid transparent; border-radius: .7rem; background: #292511; color: #fffdf3;
-        font: 650 1rem/1.3 system-ui, sans-serif; padding: .8rem 1.25rem; cursor: pointer;
-    }
-    #convert-btn:hover { background: #474120; }
-    #convert-btn:focus-visible { outline: 2px solid #71631f; outline-offset: 4px; }
-    #output-image:not([src]) { display: none; }
-    #output-image { max-width: calc(100% - 2rem); object-fit: contain; }
-</style>
+  </style>
 </head>
 <body>
-    <div id="svg-container">
-        <svg viewBox="0 0 283 283" xmlns="http://www.w3.org/2000/svg" fill="#000" height="30" width="30" xmlns:v="https://vecta.io/nano"><path d="M0 39C0 17.46 17.46 0 39 0h205c21.539 0 39 17.46 39 39v205c0 21.539-17.461 39-39 39H39c-21.54 0-39-17.461-39-39V39Z" fill="#fff"></path><path d="M121.215 210.72c-1.867.56-4.854 1.12-8.96 1.68-3.92.56-8.027.84-12.32.84-4.107 0-7.84-.28-11.2-.84-3.174-.56-5.88-1.68-8.12-3.36s-4.014-3.92-5.32-6.72c-1.12-2.987-1.68-6.813-1.68-11.48v-84c0-4.293.746-7.933 2.24-10.92 1.68-3.173 4.013-5.973 7-8.4s6.626-4.573 10.92-6.44c4.48-2.053 9.24-3.827 14.28-5.32a106.176 106.176 0 0 1 15.68-3.36 95.412 95.412 0 0 1 16.24-1.4c8.96 0 16.053 1.773 21.28 5.32 5.226 3.36 7.84 8.96 7.84 16.8 0 2.613-.374 5.227-1.12 7.84-.747 2.427-1.68 4.667-2.8 6.72a133.1 133.1 0 0 0-12.04.56c-4.107.373-8.12.933-12.04 1.68s-7.654 1.587-11.2 2.52c-3.36.747-6.254 1.68-8.68 2.8v95.48zm45.172-22.4c0-7.84 2.426-14.373 7.28-19.6s11.48-7.84 19.88-7.84 15.026 2.613 19.88 7.84 7.28 11.76 7.28 19.6-2.427 14.373-7.28 19.6-11.48 7.84-19.88 7.84-15.027-2.613-19.88-7.84-7.28-11.76-7.28-19.6z"></path></svg>
-        <svg viewBox="0 0 283 283" xmlns="http://www.w3.org/2000/svg" fill="#000" height="30" width="30" xmlns:v="https://vecta.io/nano">
-            <!-- ... -->
-        </svg>
+  <header><div class="shell brand"><span class="brand-mark" aria-hidden="true">◇</span>Generator SVG</div></header>
+  <main class="shell">
+    <div class="intro">
+      <p class="kicker">Conversor de imagem</p>
+      <h1>De SVG para PNG</h1>
+      <p>Use o SVG de exemplo e clique em “Converter para PNG” para visualizar o resultado.</p>
     </div>
-    <button id="convert-btn">Converter para Imagem</button>
-    <img id="output-image" alt="Imagem SVG">
-    
-    <script>
-        const svgContainer = document.getElementById("svg-container");
-        const convertButton = document.getElementById("convert-btn");
-        const outputImage = document.getElementById("output-image");
+    <div class="workspace">
+      <section class="panel" aria-labelledby="source-title">
+        <div class="panel-head"><h2 id="source-title">1. Imagem original</h2><span class="format">SVG</span></div>
+        <div class="stage" id="svg-container" role="img" aria-label="Símbolo do SVG de exemplo"><svg id="preview-svg" viewBox="0 0 283 283" xmlns="http://www.w3.org/2000/svg" fill="#000" height="283" width="283" xmlns:v="https://vecta.io/nano"><path d="M0 39C0 17.46 17.46 0 39 0h205c21.539 0 39 17.46 39 39v205c0 21.539-17.461 39-39 39H39c-21.54 0-39-17.461-39-39V39Z" fill="#fff"></path><path d="M121.215 210.72c-1.867.56-4.854 1.12-8.96 1.68-3.92.56-8.027.84-12.32.84-4.107 0-7.84-.28-11.2-.84-3.174-.56-5.88-1.68-8.12-3.36s-4.014-3.92-5.32-6.72c-1.12-2.987-1.68-6.813-1.68-11.48v-84c0-4.293.746-7.933 2.24-10.92 1.68-3.173 4.013-5.973 7-8.4s6.626-4.573 10.92-6.44c4.48-2.053 9.24-3.827 14.28-5.32a106.176 106.176 0 0 1 15.68-3.36 95.412 95.412 0 0 1 16.24-1.4c8.96 0 16.053 1.773 21.28 5.32 5.226 3.36 7.84 8.96 7.84 16.8 0 2.613-.374 5.227-1.12 7.84-.747 2.427-1.68 4.667-2.8 6.72a133.1 133.1 0 0 0-12.04.56c-4.107.373-8.12.933-12.04 1.68s-7.654 1.587-11.2 2.52c-3.36.747-6.254 1.68-8.68 2.8v95.48zm45.172-22.4c0-7.84 2.426-14.373 7.28-19.6s11.48-7.84 19.88-7.84 15.026 2.613 19.88 7.84 7.28 11.76 7.28 19.6-2.427 14.373-7.28 19.6-11.48 7.84-19.88 7.84-15.027-2.613-19.88-7.84-7.28-11.76-7.28-19.6z"></path></svg></div>
+        <p class="caption">SVG de exemplo incluído nesta página</p>
+      </section>
+      <div class="actions">
+        <button id="convert-btn" type="button">Converter para PNG</button>
+        <p id="feedback" role="status" aria-atomic="true"></p>
+      </div>
+      <section class="panel result-panel" aria-labelledby="result-title">
+        <div class="panel-head"><h2 id="result-title">2. Resultado</h2><span class="format">PNG</span></div>
+        <div class="stage">
+          <p id="empty-state" class="placeholder">O PNG aparece aqui após a conversão.</p>
+          <img id="output-image" alt="PNG gerado a partir do SVG de exemplo" hidden>
+        </div>
+        <p class="caption" id="result-caption">Aguardando a conversão</p>
+      </section>
+    </div>
+    <noscript>Ative o JavaScript para usar o conversor.</noscript>
+  </main>
+  <script>
+    const svg = document.getElementById('preview-svg');
+    const output = document.getElementById('output-image');
+    const empty = document.getElementById('empty-state');
+    const caption = document.getElementById('result-caption');
+    const feedback = document.getElementById('feedback');
+    const button = document.getElementById('convert-btn');
 
-        convertButton.addEventListener("click", () => {
-            const svgCode = new XMLSerializer().serializeToString(svgContainer.querySelector("svg"));
-            const canvas = document.createElement("canvas");
-            canvas.width = svgContainer.offsetWidth;
-            canvas.height = svgContainer.offsetHeight;
-            
-            canvg(canvas, svgCode, { ignoreMouse: true, ignoreAnimation: true });
-
-            const imageURI = canvas.toDataURL("image/png");
-            outputImage.src = imageURI;
+    button.addEventListener('click', () => {
+      button.disabled = true;
+      feedback.textContent = '';
+      delete feedback.dataset.state;
+      try {
+        if (typeof window.canvg !== 'function') throw new Error('Conversor indisponível');
+        const canvas = document.createElement('canvas');
+        const { width, height } = svg.viewBox.baseVal;
+        canvas.width = width;
+        canvas.height = height;
+        const source = svg.cloneNode(true);
+        source.removeAttribute('id');
+        window.canvg(canvas, new XMLSerializer().serializeToString(source), {
+          ignoreMouse: true,
+          ignoreAnimation: true
         });
-    </script>
+        output.src = canvas.toDataURL('image/png');
+        output.hidden = false;
+        empty.hidden = true;
+        caption.textContent = width + ' × ' + height + ' px';
+        feedback.textContent = 'PNG gerado com sucesso.';
+      } catch {
+        feedback.dataset.state = 'error';
+        feedback.textContent = 'Não foi possível converter. Verifique a conexão, recarregue a página e tente novamente.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
 </body>
 </html>
