@@ -1,10 +1,37 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SVG to Image</title>
     <script src="https://cdn.jsdelivr.net/npm/canvg@1.5.3/dist/browser/canvg.min.js"></script>
+<style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; }
+    body {
+        min-height: calc(100vh - 16px); margin: 8px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4rem;
+        background: radial-gradient(ellipse at 50% 30%, #fff8dd, transparent 26rem), #f4f1e8;
+        color: #262415;
+    }
+    #svg-container { width: calc(100vw - 16px); text-align: center; position: relative; }
+    #svg-container::before {
+        content: ""; position: absolute; z-index: -1; left: 50%; top: 50%;
+        width: 4.35rem; height: 4.35rem; transform: translate(-50%, -50%);
+        border: 1px solid #d5c791; border-radius: 1.2rem; background: #fff;
+        box-shadow: 0 .5rem 1.5rem #3f34111a;
+    }
+    #svg-container { isolation: isolate; margin-block: 1.1rem; }
+    #svg-container svg:first-child { transform: scale(1.3); }
+    #svg-container svg + svg { visibility: hidden; position: absolute; }
+    #convert-btn {
+        border: 1px solid transparent; border-radius: .7rem; background: #292511; color: #fffdf3;
+        font: 650 1rem/1.3 system-ui, sans-serif; padding: .8rem 1.25rem; cursor: pointer;
+    }
+    #convert-btn:hover { background: #474120; }
+    #convert-btn:focus-visible { outline: 2px solid #71631f; outline-offset: 4px; }
+    #output-image:not([src]) { display: none; }
+    #output-image { max-width: calc(100% - 2rem); object-fit: contain; }
+</style>
 </head>
 <body>
     <div id="svg-container">
